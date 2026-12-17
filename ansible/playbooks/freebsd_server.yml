@@ -1,11 +1,7 @@
 ---
-- name: Apply FreeBSD Zero-Trust DMZ hardening
+- name: Apply FreeBSD server hardening
   hosts: all
   become: true
-  vars:
-    sysctl_ip_forwarding: false
-    privilege_escalation_doas_rules:
-      - "permit nopass :wheel"
   roles:
     - role: qsw.hardening.os_base
     - role: qsw.hardening.sysctl

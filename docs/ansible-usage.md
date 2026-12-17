@@ -37,7 +37,7 @@ Au lieu de dupliquer des scripts shell `02-security.sh` entre `bootstrap/` et `p
 
 ```hcl
 provisioner "ansible" {
-  playbook_file = "../ansible/playbooks/freebsd_dmz.yml"
+  playbook_file = "../ansible/playbooks/freebsd_server.yml"
   user          = "ansible"
   extra_arguments = [
     "--extra-vars", "ansible_become_method=doas"

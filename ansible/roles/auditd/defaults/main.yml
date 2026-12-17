@@ -1,0 +1,5 @@
+---
+auditd_buffer_size: 8192
+auditd_failure_mode: 1
+auditd_audit_execve: false
+auditd_extra_rules: []

@@ -1,0 +1,21 @@
+---
+- name: Ensure audit report directory exists
+  ansible.builtin.file:
+    path: "{{ compliance_audit_report_dir }}"
+    state: directory
+    owner: root
+    group: "{{ 'wheel' if ansible_facts['os_family'] == 'FreeBSD' else 'root' }}"
+    mode: "0700"
+
+- name: Install and run Lynis quick audit
+  when: compliance_audit_tool == 'lynis'
+  block:
+    - name: Install lynis package
+      ansible.builtin.package:
+        name: lynis
+        state: present
+
+    - name: Execute Lynis system audit
+      ansible.builtin.command:
+        cmd: "lynis audit system --quick --no-colors --report-file {{ compliance_audit_report_dir }}/lynis-report.dat"
+      changed_when: false

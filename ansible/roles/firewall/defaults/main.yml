@@ -1,0 +1,12 @@
+---
+firewall_allowed_tcp_ports:
+  - 22
+firewall_allowed_udp_ports: []
+firewall_allow_icmp: false
+# FreeBSD PF specifics
+firewall_pf_interfaces:
+  - vtnet0
+firewall_pf_admin_interface: vtnet0
+firewall_pf_admin_sources:
+  - any
+firewall_pf_extra_rules: []

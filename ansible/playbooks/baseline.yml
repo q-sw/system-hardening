@@ -1,0 +1,10 @@
+---
+- name: Apply cross-OS hardening baseline (ANSSI BP-028 / CIS)
+  hosts: all
+  become: true
+  roles:
+    - role: qsw.hardening.os_base
+    - role: qsw.hardening.sysctl
+    - role: qsw.hardening.ssh
+    - role: qsw.hardening.privilege_escalation
+    - role: qsw.hardening.firewall

@@ -1,0 +1,7 @@
+---
+ancestor: null
+releases:
+  0.1.0:
+    changes:
+      release_summary: Initial release of qsw.hardening multi-OS hardening collection (Debian, Ubuntu, FreeBSD).
+    release_date: "2026-12-17"

@@ -1,0 +1,14 @@
+---
+- name: Apply Linux server hardening (Debian / Ubuntu ANSSI + CIS)
+  hosts: all
+  become: true
+  roles:
+    - role: qsw.hardening.os_base
+    - role: qsw.hardening.kernel
+    - role: qsw.hardening.sysctl
+    - role: qsw.hardening.pam
+    - role: qsw.hardening.privilege_escalation
+    - role: qsw.hardening.ssh
+    - role: qsw.hardening.auditd
+    - role: qsw.hardening.apparmor
+    - role: qsw.hardening.firewall

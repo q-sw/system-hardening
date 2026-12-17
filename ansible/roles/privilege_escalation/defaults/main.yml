@@ -1,0 +1,6 @@
+---
+privilege_escalation_sudo_group: sudo
+privilege_escalation_sudo_timestamp_timeout: 5
+privilege_escalation_sudo_noexec: false
+privilege_escalation_doas_rules:
+  - "permit persist :wheel"

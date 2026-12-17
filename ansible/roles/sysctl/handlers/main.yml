@@ -1,0 +1,10 @@
+---
+- name: Reload Linux sysctl
+  ansible.builtin.command:
+    cmd: sysctl --system
+  changed_when: true
+
+- name: Reload FreeBSD sysctl
+  ansible.builtin.service:
+    name: sysctl
+    state: reloaded

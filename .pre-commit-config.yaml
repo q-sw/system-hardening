@@ -1,0 +1,50 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-added-large-files
+      - id: check-merge-conflict
+      - id: detect-private-key
+
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.21.2
+    hooks:
+      - id: gitleaks
+
+  - repo: https://github.com/adrienverge/yamllint
+    rev: v1.35.1
+    hooks:
+      - id: yamllint
+        args: [-c, .yamllint.yaml]
+
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: v0.10.0.1
+    hooks:
+      - id: shellcheck
+
+  - repo: local
+    hooks:
+      - id: nixfmt
+        name: nixfmt
+        entry: nixfmt --check
+        language: system
+        files: '\.nix$'
+      - id: statix
+        name: statix
+        entry: statix check
+        language: system
+        pass_filenames: false
+      - id: deadnix
+        name: deadnix
+        entry: deadnix -L -f
+        language: system
+        pass_filenames: false
+      - id: ansible-lint
+        name: ansible-lint
+        entry: bash -c "cd ansible && ansible-lint"
+        language: system
+        pass_filenames: false
+        files: '^ansible/.*\.ya?ml$'

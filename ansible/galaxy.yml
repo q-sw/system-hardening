@@ -1,0 +1,19 @@
+---
+namespace: qsw
+name: hardening
+version: 0.1.0
+readme: README.md
+authors:
+  - q-sw
+description: Collection Ansible multi-OS de durcissement système conforme ANSSI BP-028 et CIS (Debian, Ubuntu, FreeBSD).
+license:
+  - MIT
+tags:
+  - security
+  - hardening
+  - anssi
+  - cis
+  - linux
+  - freebsd
+repository: https://github.com/q-sw/system-hardening
+dependencies: {}

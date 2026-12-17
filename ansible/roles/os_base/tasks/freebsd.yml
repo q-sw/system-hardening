@@ -1,0 +1,7 @@
+---
+- name: Apply FreeBSD rc.conf base security settings
+  ansible.builtin.command:
+    cmd: "sysrc {{ item.name }}={{ item.value }}"
+  loop: "{{ os_base_freebsd_rc_settings }}"
+  register: os_base_sysrc_result
+  changed_when: "'->' in os_base_sysrc_result.stdout"

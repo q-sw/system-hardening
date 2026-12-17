@@ -1,0 +1,43 @@
+# Managed by qsw.hardening.auditd — ANSSI R38 / CIS 4.1
+-D
+-b {{ auditd_buffer_size }}
+-f {{ auditd_failure_mode }}
+--backlog_wait_time 60000
+
+# Time changes
+-a always,exit -F arch=b64 -S adjtimex,settimeofday,clock_settime -k time-change
+-w /etc/localtime -p wa -k time-change
+
+# Identity & accounts
+-w /etc/group -p wa -k identity
+-w /etc/passwd -p wa -k identity
+-w /etc/shadow -p wa -k identity
+
+# Network & locale
+-a always,exit -F arch=b64 -S sethostname,setdomainname -k system-locale
+-w /etc/hosts -p wa -k system-locale
+
+# Privileges & authentication
+-w /etc/sudoers -p wa -k scope
+-w /etc/sudoers.d/ -p wa -k scope
+-w /etc/pam.d/ -p wa -k auth
+-w /etc/ssh/sshd_config -p wa -k sshd
+-w /etc/ssh/sshd_config.d/ -p wa -k sshd
+
+# Permission & ownership modifications
+-a always,exit -F arch=b64 -S chmod,fchmod,fchmodat -F auid>=1000 -F auid!=4294967295 -k perm_mod
+-a always,exit -F arch=b64 -S chown,fchown,fchownat,lchown -F auid>=1000 -F auid!=4294967295 -k perm_mod
+-a always,exit -F arch=b64 -S setxattr,lsetxattr,fsetxattr,removexattr,lremovexattr,fremovexattr -F auid>=1000 -F auid!=4294967295 -k perm_mod
+
+# Unauthorized access attempts
+-a always,exit -F arch=b64 -S creat,open,openat,truncate,ftruncate -F exit=-EACCES -F auid>=1000 -F auid!=4294967295 -k access
+-a always,exit -F arch=b64 -S creat,open,openat,truncate,ftruncate -F exit=-EPERM -F auid>=1000 -F auid!=4294967295 -k access
+
+# Kernel modules
+-a always,exit -F arch=b64 -S init_module,finit_module,delete_module -k modules
+{% if auditd_audit_execve %}
+-a always,exit -F arch=b64 -S execve -k exec
+{% endif %}
+{% for rule in auditd_extra_rules %}
+{{ rule }}
+{% endfor %}

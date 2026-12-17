@@ -1,0 +1,26 @@
+# Managed by qsw.hardening.firewall — FreeBSD PF Zero-Trust Baseline
+set block-policy drop
+set skip on lo0
+
+scrub in all fragment reassemble no-df max-mss 1440
+
+{% for iface in firewall_pf_interfaces %}
+antispoof quick for {{ iface }}
+{% endfor %}
+
+# Default deny everything with logging
+block drop log all
+
+# Allow outbound stateful traffic
+pass out quick all keep state
+
+# Allow SSH on admin interface from authorized sources
+{% for src in firewall_pf_admin_sources %}
+{% for port in firewall_allowed_tcp_ports %}
+pass in quick on {{ firewall_pf_admin_interface }} proto tcp from {{ src }} to ({{ firewall_pf_admin_interface }}) port {{ port }} keep state
+{% endfor %}
+{% endfor %}
+
+{% for rule in firewall_pf_extra_rules %}
+{{ rule }}
+{% endfor %}

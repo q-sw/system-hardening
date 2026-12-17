@@ -1,0 +1,9 @@
+---
+pam_pwquality_minlen: 15
+pam_pwquality_minclass: 4
+pam_faillock_deny: 5
+pam_faillock_fail_interval: 900
+pam_faillock_unlock_time: 900
+pam_pass_max_days: 365
+pam_pass_min_days: 1
+pam_pass_warn_age: 7

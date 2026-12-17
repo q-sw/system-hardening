@@ -1,0 +1,10 @@
+---
+- name: Reload nftables
+  ansible.builtin.service:
+    name: nftables
+    state: reloaded
+
+- name: Reload pf
+  ansible.builtin.command:
+    cmd: pfctl -f /etc/pf.conf
+  changed_when: true

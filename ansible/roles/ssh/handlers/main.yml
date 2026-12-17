@@ -1,0 +1,5 @@
+---
+- name: Reload sshd
+  ansible.builtin.service:
+    name: "{{ 'sshd' if ansible_facts['os_family'] == 'FreeBSD' else 'ssh' }}"
+    state: reloaded

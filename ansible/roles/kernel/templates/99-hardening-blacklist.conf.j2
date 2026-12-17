@@ -1,0 +1,5 @@
+# Managed by qsw.hardening.kernel — ANSSI R10 / CIS 1.1 & 3.4
+{% for mod in kernel_blacklisted_modules + kernel_extra_blacklisted_modules %}
+install {{ mod }} /bin/false
+blacklist {{ mod }}
+{% endfor %}

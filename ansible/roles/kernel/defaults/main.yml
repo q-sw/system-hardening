@@ -1,0 +1,17 @@
+---
+kernel_blacklisted_modules:
+  - cramfs
+  - freevxfs
+  - jffs2
+  - hfs
+  - hfsplus
+  - udf
+  - dccp
+  - sctp
+  - rds
+  - tipc
+  - atm
+  - can
+  - firewire-core
+  - thunderbolt
+kernel_extra_blacklisted_modules: []

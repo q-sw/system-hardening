@@ -1,0 +1,20 @@
+---
+- name: Deploy hardened Linux sysctl configuration
+  ansible.builtin.template:
+    src: linux-sysctl.conf.j2
+    dest: /etc/sysctl.d/99-hardening.conf
+    owner: root
+    group: root
+    mode: "0644"
+  when: ansible_facts['os_family'] in ['Debian', 'RedHat']
+  notify: Reload Linux sysctl
+
+- name: Deploy hardened FreeBSD sysctl configuration
+  ansible.builtin.template:
+    src: freebsd-sysctl.conf.j2
+    dest: /etc/sysctl.conf
+    owner: root
+    group: wheel
+    mode: "0644"
+  when: ansible_facts['os_family'] == 'FreeBSD'
+  notify: Reload FreeBSD sysctl

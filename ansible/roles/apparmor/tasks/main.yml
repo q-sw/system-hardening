@@ -1,0 +1,25 @@
+---
+- name: Configure AppArmor on Debian/Ubuntu
+  when: ansible_facts['os_family'] == 'Debian'
+  block:
+    - name: Install AppArmor packages
+      ansible.builtin.package:
+        name:
+          - apparmor
+          - apparmor-profiles
+          - apparmor-utils
+        state: present
+
+    - name: Ensure AppArmor service is enabled and running
+      ansible.builtin.service:
+        name: apparmor
+        enabled: true
+        state: started
+
+    - name: Enforce AppArmor profiles
+      ansible.builtin.command:
+        cmd: aa-enforce /etc/apparmor.d/*
+      register: apparmor_enforce_result
+      changed_when: "'Setting' in apparmor_enforce_result.stdout"
+      failed_when: false
+      when: apparmor_enforce_all | bool

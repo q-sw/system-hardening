@@ -1,0 +1,49 @@
+---
+- name: Configure hardened sudo on Linux
+  when: ansible_facts['os_family'] in ['Debian', 'RedHat']
+  block:
+    - name: Ensure sudo package is installed
+      ansible.builtin.package:
+        name: sudo
+        state: present
+
+    - name: Deploy hardened sudoers drop-in
+      ansible.builtin.copy:
+        dest: /etc/sudoers.d/01-hardening
+        content: |
+          # Managed by qsw.hardening.privilege_escalation (ANSSI R33 / CIS 5.3)
+          Defaults use_pty
+          Defaults env_reset
+          Defaults ignore_dot
+          Defaults umask=0077
+          Defaults log_host, log_year
+          Defaults logfile="/var/log/sudo.log"
+          Defaults timestamp_timeout={{ privilege_escalation_sudo_timestamp_timeout }}
+          {% if privilege_escalation_sudo_noexec %}
+          Defaults noexec
+          {% endif %}
+        owner: root
+        group: root
+        mode: "0440"
+        validate: "visudo -cf %s"
+
+- name: Configure hardened doas on FreeBSD
+  when: ansible_facts['os_family'] == 'FreeBSD'
+  block:
+    - name: Ensure doas package is installed
+      ansible.builtin.package:
+        name: doas
+        state: present
+
+    - name: Deploy hardened doas.conf
+      ansible.builtin.copy:
+        dest: /usr/local/etc/doas.conf
+        content: |
+          # Managed by qsw.hardening.privilege_escalation
+          {% for rule in privilege_escalation_doas_rules %}
+          {{ rule }}
+          {% endfor %}
+        owner: root
+        group: wheel
+        mode: "0400"
+        validate: "doas -C %s"

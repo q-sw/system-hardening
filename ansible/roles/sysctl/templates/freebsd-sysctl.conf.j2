@@ -1,0 +1,24 @@
+# Managed by qsw.hardening.sysctl — FreeBSD Zero-Trust Hardening
+
+# Anti-forwarding & Redirects
+net.inet.ip.forwarding={{ 1 if sysctl_ip_forwarding else 0 }}
+net.inet6.ip6.forwarding={{ 1 if sysctl_ip_forwarding else 0 }}
+net.inet.ip.redirect=0
+net.inet6.ip6.redirect=0
+
+# Stealth & ICMP Hardening
+net.inet.tcp.blackhole=2
+net.inet.udp.blackhole=1
+net.inet.icmp.bmcastecho=0
+net.inet.icmp.maskrepl=0
+net.inet.icmp.drop_redirect=1
+
+# Process & BSD Isolation
+security.bsd.see_other_uids=0
+security.bsd.see_other_gids=0
+security.bsd.see_jail_proc=0
+security.bsd.unprivileged_proc_debug=0
+security.bsd.unprivileged_read_msgbuf=0
+{% for key, value in sysctl_extra_settings.items() %}
+{{ key }}={{ value }}
+{% endfor %}

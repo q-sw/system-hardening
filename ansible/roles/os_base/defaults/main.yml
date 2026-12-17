@@ -1,0 +1,20 @@
+---
+os_base_umask: "0027"
+os_base_shell_timeout: 600
+os_base_disable_coredump: true
+os_base_banner_text: |
+  ********************************************************************************
+  *                              AVERTISSEMENT LEGAL                             *
+  *                                                                              *
+  * Acces strictement reserve aux personnes autorisees.                          *
+  * Toute activite sur ce systeme est journalisee et peut etre auditee.          *
+  ********************************************************************************
+os_base_freebsd_rc_settings:
+  - name: clear_tmp_enable
+    value: "YES"
+  - name: syslogd_flags
+    value: "-ss"
+  - name: dumpdev
+    value: "NO"
+  - name: sendmail_enable
+    value: "NONE"

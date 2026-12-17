@@ -1,0 +1,5 @@
+---
+- name: Reload auditd
+  ansible.builtin.command:
+    cmd: augenrules --load
+  changed_when: true

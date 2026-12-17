@@ -1,0 +1,23 @@
+---
+- name: Configure auditd on Linux
+  when: ansible_facts['os_family'] in ['Debian', 'RedHat']
+  block:
+    - name: Install auditd
+      ansible.builtin.package:
+        name: auditd
+        state: present
+
+    - name: Deploy ANSSI/CIS auditd rules
+      ansible.builtin.template:
+        src: 99-hardening.rules.j2
+        dest: /etc/audit/rules.d/99-hardening.rules
+        owner: root
+        group: root
+        mode: "0640"
+      notify: Reload auditd
+
+    - name: Ensure auditd service is enabled and running
+      ansible.builtin.service:
+        name: auditd
+        enabled: true
+        state: started

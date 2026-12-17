@@ -60,3 +60,7 @@ nix develop .#nixos    # Outils Nix (nixfmt, statix, deadnix)
 nix develop .#ansible  # Outils Ansible (ansible-core, ansible-lint, yamllint)
 make validate          # Lint + évaluation pure sans build
 ```
+
+## Contribution
+
+Voir [CONTRIBUTING.md](./CONTRIBUTING.md) pour les règles de contribution, conventions de nommage, workflow Git et validations attendues (et [AGENT.md](./AGENT.md) pour les directives spécifiques aux agents IA).

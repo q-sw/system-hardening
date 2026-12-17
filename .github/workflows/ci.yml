@@ -1,0 +1,77 @@
+---
+name: CI
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  nix-validate:
+    name: Nix (fmt, statix, deadnix, eval)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@main
+
+      - name: Setup Magic Nix Cache
+        uses: DeterminateSystems/magic-nix-cache-action@main
+
+      - name: Run strict Nix validation and pure evaluation
+        run: nix develop .#nixos --command ./scripts/validate-flake.sh --strict
+
+  ansible-validate:
+    name: Ansible (yamllint, ansible-lint, shellcheck, guardrails)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@main
+
+      - name: Setup Magic Nix Cache
+        uses: DeterminateSystems/magic-nix-cache-action@main
+
+      - name: Validate shell scripts, YAML, Ansible collection and architecture rules
+        run: |
+          nix develop .#ansible --command bash -euo pipefail -c '
+            shellcheck scripts/*.sh
+            yamllint -c .yamllint.yaml .github/ ansible/
+            (cd ansible && ansible-lint)
+            if grep -rnE "^\s*(block|content):" ansible/roles/; then
+              echo "ERROR: inline block: or copy.content: is forbidden in ansible/roles/"
+              exit 1
+            fi
+          '
+
+  secrets-scan:
+    name: Security (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository (full history)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@main
+
+      - name: Setup Magic Nix Cache
+        uses: DeterminateSystems/magic-nix-cache-action@main
+
+      - name: Run gitleaks secret scan
+        run: nix shell --inputs-from . nixpkgs#gitleaks --command gitleaks git --redact --verbose

@@ -1,0 +1,14 @@
+---
+- name: Ensure sudo package is installed
+  ansible.builtin.package:
+    name: "{{ privilege_escalation_package }}"
+    state: present
+
+- name: Deploy hardened sudoers drop-in
+  ansible.builtin.template:
+    src: 01-hardening-sudoers.j2
+    dest: "{{ privilege_escalation_config_path }}"
+    owner: root
+    group: "{{ privilege_escalation_root_group }}"
+    mode: "0440"
+    validate: "visudo -cf %s"

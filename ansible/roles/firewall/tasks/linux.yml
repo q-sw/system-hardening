@@ -1,0 +1,21 @@
+---
+- name: Install nftables
+  ansible.builtin.package:
+    name: "{{ firewall_package }}"
+    state: present
+
+- name: Deploy hardened nftables ruleset
+  ansible.builtin.template:
+    src: nftables.conf.j2
+    dest: "{{ firewall_config_path }}"
+    owner: root
+    group: "{{ firewall_root_group }}"
+    mode: "0600"
+    validate: "nft -c -f %s"
+  notify: Reload nftables
+
+- name: Enable nftables service
+  ansible.builtin.service:
+    name: "{{ firewall_service }}"
+    enabled: true
+    state: started

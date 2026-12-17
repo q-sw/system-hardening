@@ -77,9 +77,19 @@ pre-commit install
 ### 4.2 Collection Ansible `qsw.hardening` (`ansible/`)
 
 - **Zéro dépendance Galaxy externe** : utiliser uniquement les modules `ansible.builtin.*` avec leur nom pleinement qualifié (FQCN).
+- **Découpage strict par famille d'OS (`linux.yml` / `freebsd.yml`)** :
+  - **Variables surchargeables (`defaults/main/`)** : utiliser le répertoire natif `defaults/main/` découpé en `common.yml` (uniquement le commun), `linux.yml` et `freebsd.yml` (conserve la précédence la plus basse pour rester 100 % surchargeable via `group_vars`/`host_vars`).
+  - **Constantes OS internes (`vars/`)** : placer les chemins, noms de paquets, services et groupes propriétaire dans `vars/linux.yml` et `vars/freebsd.yml` (chargés par `include_vars`).
+  - **Tâches (`tasks/`)** : **interdiction d'utiliser `block:`**. `tasks/main.yml` sert exclusivement de routeur uniforme (y compris pour les rôles Linux-only) :
+    1. `ansible.builtin.assert` explicite sur l'OS supporté (échec immédiat plutôt qu'un skip silencieux).
+    2. `ansible.builtin.include_vars` vers `linux.yml` / `freebsd.yml`.
+    3. `ansible.builtin.include_tasks` vers `common.yml` (si tâches communes) et/ou `linux.yml` / `freebsd.yml`.
+- **Séparation logique / contenu (zéro `copy.content` inline)** :
+  - Tout fichier purement statique va dans `files/` (`ansible.builtin.copy` avec `src:`).
+  - Tout fichier paramétré ou conditionnel va dans `templates/*.j2` (`ansible.builtin.template`).
 - **Convention de nommage stricte (`ansible-lint` profil `production`)** :
-  - Toutes les variables d'un rôle (dans `defaults/main.yml`, `tasks/`, `templates/`, `register:`) doivent être préfixées par `<nom_du_role>_` (ex. `ssh_port`, `sysctl_rp_filter`, `firewall_pf_interfaces`).
-- **Multi-OS propre** : isoler les spécificités OS via `when: ansible_facts['os_family'] == ...` ou des sous-fichiers `tasks/linux.yml` / `tasks/freebsd.yml`.
+  - Toutes les variables d'un rôle (dans `defaults/main/`, `vars/`, `tasks/`, `templates/`, `register:`) doivent être préfixées par `<nom_du_role>_` (ex. `ssh_port`, `sysctl_rp_filter`, `firewall_pf_interfaces`).
+  - Conserver l'extension `.yml` (standard Ansible Galaxy).
 - **Validation des fichiers sensibles** : utiliser `validate:` sur les tâches critiques (`sshd -t -f %s`, `visudo -cf %s`, `doas -C %s`, `nft -c -f %s`, `pfctl -nf %s`) et toujours citer les modes octaux (`"0600"`, `"0440"`).
 - **Changelog** : documenter les évolutions notables dans `ansible/changelogs/changelog.yaml`.
 

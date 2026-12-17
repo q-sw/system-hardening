@@ -1,0 +1,6 @@
+---
+pam_pwquality_package: libpam-pwquality
+pam_pwquality_config_path: /etc/security/pwquality.conf
+pam_faillock_config_path: /etc/security/faillock.conf
+pam_login_defs_path: /etc/login.defs
+pam_root_group: root

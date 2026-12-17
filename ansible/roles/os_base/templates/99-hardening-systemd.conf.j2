@@ -1,0 +1,4 @@
+# Managed by qsw.hardening.os_base
+[Manager]
+DefaultUMask={{ os_base_umask }}
+DumpCore={{ 'no' if os_base_disable_coredump else 'yes' }}

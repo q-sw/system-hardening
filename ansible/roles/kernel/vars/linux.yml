@@ -1,0 +1,3 @@
+---
+kernel_blacklist_path: /etc/modprobe.d/99-hardening-blacklist.conf
+kernel_root_group: root

@@ -1,0 +1,4 @@
+---
+privilege_escalation_package: doas
+privilege_escalation_config_path: /usr/local/etc/doas.conf
+privilege_escalation_root_group: wheel

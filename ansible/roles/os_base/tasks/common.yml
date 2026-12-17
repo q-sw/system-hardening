@@ -1,0 +1,12 @@
+---
+- name: Deploy legal banners on console and SSH
+  ansible.builtin.template:
+    src: banner.j2
+    dest: "{{ item }}"
+    owner: root
+    group: "{{ os_base_root_group }}"
+    mode: "0644"
+  loop:
+    - /etc/issue
+    - /etc/issue.net
+    - /etc/motd

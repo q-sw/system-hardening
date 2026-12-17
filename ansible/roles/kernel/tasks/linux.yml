@@ -1,0 +1,8 @@
+---
+- name: Blacklist unnecessary Linux kernel modules
+  ansible.builtin.template:
+    src: 99-hardening-blacklist.conf.j2
+    dest: "{{ kernel_blacklist_path }}"
+    owner: root
+    group: "{{ kernel_root_group }}"
+    mode: "0644"

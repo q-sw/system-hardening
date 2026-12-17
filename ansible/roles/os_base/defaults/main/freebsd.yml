@@ -1,0 +1,10 @@
+---
+os_base_freebsd_rc_settings:
+  - name: clear_tmp_enable
+    value: "YES"
+  - name: syslogd_flags
+    value: "-ss"
+  - name: dumpdev
+    value: "NO"
+  - name: sendmail_enable
+    value: "NONE"

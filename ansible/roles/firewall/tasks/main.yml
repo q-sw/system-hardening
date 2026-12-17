@@ -1,48 +1,12 @@
 ---
-- name: Configure nftables firewall on Linux
-  when: ansible_facts['os_family'] in ['Debian', 'RedHat']
-  block:
-    - name: Install nftables
-      ansible.builtin.package:
-        name: nftables
-        state: present
+- name: Assert target OS is supported by firewall role
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['system'] | lower in ['linux', 'freebsd']
+    fail_msg: "Unsupported OS '{{ ansible_facts['system'] }}' for role qsw.hardening.firewall."
 
-    - name: Deploy hardened nftables ruleset
-      ansible.builtin.template:
-        src: nftables.conf.j2
-        dest: /etc/nftables.conf
-        owner: root
-        group: root
-        mode: "0600"
-        validate: "nft -c -f %s"
-      notify: Reload nftables
+- name: Load OS-specific constants for firewall
+  ansible.builtin.include_vars: "{{ ansible_facts['system'] | lower }}.yml"
 
-    - name: Enable nftables service
-      ansible.builtin.service:
-        name: nftables
-        enabled: true
-        state: started
-
-- name: Configure PF firewall on FreeBSD
-  when: ansible_facts['os_family'] == 'FreeBSD'
-  block:
-    - name: Enable pf and pflog in rc.conf
-      ansible.builtin.command:
-        cmd: "sysrc {{ item }}"
-      loop:
-        - "pf_enable=YES"
-        - "pflog_enable=YES"
-        - "gateway_enable=NO"
-        - "ipv6_gateway_enable=NO"
-      register: firewall_pf_sysrc
-      changed_when: "'->' in firewall_pf_sysrc.stdout"
-
-    - name: Deploy hardened pf.conf
-      ansible.builtin.template:
-        src: pf.conf.j2
-        dest: /etc/pf.conf
-        owner: root
-        group: wheel
-        mode: "0600"
-        validate: "pfctl -nf %s"
-      notify: Reload pf
+- name: Apply OS-specific firewall hardening tasks
+  ansible.builtin.include_tasks: "{{ ansible_facts['system'] | lower }}.yml"

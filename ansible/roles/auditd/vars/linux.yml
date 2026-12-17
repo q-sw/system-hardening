@@ -1,0 +1,5 @@
+---
+auditd_package: auditd
+auditd_service: auditd
+auditd_rules_path: /etc/audit/rules.d/99-hardening.rules
+auditd_root_group: root

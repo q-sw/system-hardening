@@ -1,0 +1,11 @@
+# Managed by qsw.hardening.privilege_escalation (ANSSI R33 / CIS 5.3)
+Defaults use_pty
+Defaults env_reset
+Defaults ignore_dot
+Defaults umask=0077
+Defaults log_host, log_year
+Defaults logfile="/var/log/sudo.log"
+Defaults timestamp_timeout={{ privilege_escalation_sudo_timestamp_timeout }}
+{% if privilege_escalation_sudo_noexec %}
+Defaults noexec
+{% endif %}

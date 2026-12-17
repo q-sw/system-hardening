@@ -1,0 +1,3 @@
+---
+sysctl_config_path: /etc/sysctl.conf
+sysctl_root_group: wheel

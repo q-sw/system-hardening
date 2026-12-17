@@ -1,0 +1,21 @@
+---
+- name: Enable pf and pflog in rc.conf
+  ansible.builtin.command:
+    cmd: "sysrc {{ item }}"
+  loop:
+    - "pf_enable=YES"
+    - "pflog_enable=YES"
+    - "gateway_enable=NO"
+    - "ipv6_gateway_enable=NO"
+  register: firewall_pf_sysrc
+  changed_when: "'->' in firewall_pf_sysrc.stdout"
+
+- name: Deploy hardened pf.conf
+  ansible.builtin.template:
+    src: pf.conf.j2
+    dest: "{{ firewall_config_path }}"
+    owner: root
+    group: "{{ firewall_root_group }}"
+    mode: "0600"
+    validate: "pfctl -nf %s"
+  notify: Reload pf

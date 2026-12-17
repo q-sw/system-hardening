@@ -1,20 +1,15 @@
 ---
-- name: Deploy legal banners on console and SSH
-  ansible.builtin.copy:
-    dest: "{{ item }}"
-    content: "{{ os_base_banner_text }}"
-    owner: root
-    group: "{{ 'wheel' if ansible_facts['os_family'] == 'FreeBSD' else 'root' }}"
-    mode: "0644"
-  loop:
-    - /etc/issue
-    - /etc/issue.net
-    - /etc/motd
+- name: Assert target OS is supported by os_base role
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['system'] | lower in ['linux', 'freebsd']
+    fail_msg: "Unsupported OS '{{ ansible_facts['system'] }}' for role qsw.hardening.os_base."
 
-- name: Configure Linux OS base hardening
-  ansible.builtin.include_tasks: linux.yml
-  when: ansible_facts['os_family'] in ['Debian', 'RedHat']
+- name: Load OS-specific constants for os_base
+  ansible.builtin.include_vars: "{{ ansible_facts['system'] | lower }}.yml"
 
-- name: Configure FreeBSD OS base hardening
-  ansible.builtin.include_tasks: freebsd.yml
-  when: ansible_facts['os_family'] == 'FreeBSD'
+- name: Apply common OS base hardening tasks
+  ansible.builtin.include_tasks: common.yml
+
+- name: Apply OS-specific base hardening tasks
+  ansible.builtin.include_tasks: "{{ ansible_facts['system'] | lower }}.yml"

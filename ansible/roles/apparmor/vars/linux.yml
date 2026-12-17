@@ -1,0 +1,6 @@
+---
+apparmor_packages:
+  - apparmor
+  - apparmor-profiles
+  - apparmor-utils
+apparmor_service: apparmor

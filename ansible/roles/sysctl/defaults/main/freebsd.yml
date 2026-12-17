@@ -1,0 +1,3 @@
+---
+sysctl_freebsd_tcp_blackhole: 2
+sysctl_freebsd_udp_blackhole: 1

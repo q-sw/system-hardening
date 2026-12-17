@@ -1,49 +1,13 @@
 ---
-- name: Configure Linux PAM password quality and lockout
-  when: ansible_facts['os_family'] == 'Debian'
-  block:
-    - name: Install libpam-pwquality
-      ansible.builtin.package:
-        name: libpam-pwquality
-        state: present
+- name: Assert target OS is supported by pam role
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['system'] | lower == 'linux'
+      - ansible_facts['os_family'] == 'Debian'
+    fail_msg: "Role qsw.hardening.pam requires Debian/Ubuntu (got {{ ansible_facts['os_family'] }})."
 
-    - name: Deploy hardened pwquality.conf
-      ansible.builtin.copy:
-        dest: /etc/security/pwquality.conf
-        content: |
-          # Managed by qsw.hardening.pam (ANSSI R30-R31)
-          minlen = {{ pam_pwquality_minlen }}
-          minclass = {{ pam_pwquality_minclass }}
-          dcredit = -1
-          ucredit = -1
-          ocredit = -1
-          lcredit = -1
-          enforcing = 1
-        owner: root
-        group: root
-        mode: "0644"
+- name: Load OS-specific constants for pam
+  ansible.builtin.include_vars: linux.yml
 
-    - name: Deploy hardened faillock.conf
-      ansible.builtin.copy:
-        dest: /etc/security/faillock.conf
-        content: |
-          # Managed by qsw.hardening.pam
-          deny = {{ pam_faillock_deny }}
-          fail_interval = {{ pam_faillock_fail_interval }}
-          unlock_time = {{ pam_faillock_unlock_time }}
-          even_deny_root
-          audit
-        owner: root
-        group: root
-        mode: "0644"
-
-    - name: Harden password aging in /etc/login.defs
-      ansible.builtin.lineinfile:
-        path: /etc/login.defs
-        regexp: "^{{ item.key }}\\s+"
-        line: "{{ item.key }}\t{{ item.value }}"
-      loop:
-        - { key: "ENCRYPT_METHOD", value: "YESCRYPT" }
-        - { key: "PASS_MAX_DAYS", value: "{{ pam_pass_max_days }}" }
-        - { key: "PASS_MIN_DAYS", value: "{{ pam_pass_min_days }}" }
-        - { key: "PASS_WARN_AGE", value: "{{ pam_pass_warn_age }}" }
+- name: Apply Linux PAM hardening tasks
+  ansible.builtin.include_tasks: linux.yml

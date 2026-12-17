@@ -1,0 +1,3 @@
+---
+privilege_escalation_doas_rules:
+  - "permit persist :wheel"

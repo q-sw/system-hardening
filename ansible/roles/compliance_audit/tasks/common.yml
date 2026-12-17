@@ -1,0 +1,8 @@
+---
+- name: Ensure audit report directory exists
+  ansible.builtin.file:
+    path: "{{ compliance_audit_report_dir }}"
+    state: directory
+    owner: root
+    group: "{{ compliance_audit_root_group }}"
+    mode: "0700"

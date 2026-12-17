@@ -1,0 +1,3 @@
+---
+ssh_root_group: root
+ssh_service_name: ssh

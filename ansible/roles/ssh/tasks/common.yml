@@ -1,0 +1,25 @@
+---
+- name: Ensure sshd_config.d drop-in directory exists
+  ansible.builtin.file:
+    path: /etc/ssh/sshd_config.d
+    state: directory
+    owner: root
+    group: "{{ ssh_root_group }}"
+    mode: "0755"
+
+- name: Ensure sshd_config includes drop-in directory
+  ansible.builtin.lineinfile:
+    path: /etc/ssh/sshd_config
+    line: "Include /etc/ssh/sshd_config.d/*.conf"
+    insertbefore: BOF
+    validate: "sshd -t -f %s"
+
+- name: Deploy hardened sshd drop-in configuration
+  ansible.builtin.template:
+    src: 01-hardening.conf.j2
+    dest: /etc/ssh/sshd_config.d/01-hardening.conf
+    owner: root
+    group: "{{ ssh_root_group }}"
+    mode: "0600"
+    validate: "sshd -t -f %s"
+  notify: Reload sshd

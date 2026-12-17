@@ -1,9 +1,12 @@
 ---
-- name: Blacklist unnecessary Linux kernel modules
-  ansible.builtin.template:
-    src: 99-hardening-blacklist.conf.j2
-    dest: /etc/modprobe.d/99-hardening-blacklist.conf
-    owner: root
-    group: root
-    mode: "0644"
-  when: ansible_facts['os_family'] in ['Debian', 'RedHat']
+- name: Assert target OS is supported by kernel role
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['system'] | lower == 'linux'
+    fail_msg: "Role qsw.hardening.kernel requires Linux (got {{ ansible_facts['system'] }})."
+
+- name: Load OS-specific constants for kernel
+  ansible.builtin.include_vars: linux.yml
+
+- name: Apply Linux kernel module blacklist tasks
+  ansible.builtin.include_tasks: linux.yml

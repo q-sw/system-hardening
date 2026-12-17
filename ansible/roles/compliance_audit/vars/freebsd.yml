@@ -1,0 +1,3 @@
+---
+compliance_audit_root_group: wheel
+compliance_audit_lynis_package: lynis

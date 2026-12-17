@@ -1,0 +1,20 @@
+---
+- name: Install auditd
+  ansible.builtin.package:
+    name: "{{ auditd_package }}"
+    state: present
+
+- name: Deploy ANSSI/CIS auditd rules
+  ansible.builtin.template:
+    src: 99-hardening.rules.j2
+    dest: "{{ auditd_rules_path }}"
+    owner: root
+    group: "{{ auditd_root_group }}"
+    mode: "0640"
+  notify: Reload auditd
+
+- name: Ensure auditd service is enabled and running
+  ansible.builtin.service:
+    name: "{{ auditd_service }}"
+    enabled: true
+    state: started

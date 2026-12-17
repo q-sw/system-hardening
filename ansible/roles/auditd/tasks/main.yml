@@ -1,23 +1,12 @@
 ---
-- name: Configure auditd on Linux
-  when: ansible_facts['os_family'] in ['Debian', 'RedHat']
-  block:
-    - name: Install auditd
-      ansible.builtin.package:
-        name: auditd
-        state: present
+- name: Assert target OS is supported by auditd role
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['system'] | lower == 'linux'
+    fail_msg: "Role qsw.hardening.auditd requires Linux (got {{ ansible_facts['system'] }})."
 
-    - name: Deploy ANSSI/CIS auditd rules
-      ansible.builtin.template:
-        src: 99-hardening.rules.j2
-        dest: /etc/audit/rules.d/99-hardening.rules
-        owner: root
-        group: root
-        mode: "0640"
-      notify: Reload auditd
+- name: Load OS-specific constants for auditd
+  ansible.builtin.include_vars: linux.yml
 
-    - name: Ensure auditd service is enabled and running
-      ansible.builtin.service:
-        name: auditd
-        enabled: true
-        state: started
+- name: Apply Linux auditd hardening tasks
+  ansible.builtin.include_tasks: linux.yml

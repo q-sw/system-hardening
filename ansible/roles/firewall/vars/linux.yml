@@ -1,0 +1,5 @@
+---
+firewall_package: nftables
+firewall_service: nftables
+firewall_config_path: /etc/nftables.conf
+firewall_root_group: root

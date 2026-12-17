@@ -1,0 +1,6 @@
+# Managed by qsw.hardening.pam
+deny = {{ pam_faillock_deny }}
+fail_interval = {{ pam_faillock_fail_interval }}
+unlock_time = {{ pam_faillock_unlock_time }}
+even_deny_root
+audit

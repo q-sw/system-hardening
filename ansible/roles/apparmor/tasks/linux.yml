@@ -1,0 +1,19 @@
+---
+- name: Install AppArmor packages
+  ansible.builtin.package:
+    name: "{{ apparmor_packages }}"
+    state: present
+
+- name: Ensure AppArmor service is enabled and running
+  ansible.builtin.service:
+    name: "{{ apparmor_service }}"
+    enabled: true
+    state: started
+
+- name: Enforce AppArmor profiles
+  ansible.builtin.command:
+    cmd: aa-enforce /etc/apparmor.d/*
+  register: apparmor_enforce_result
+  changed_when: "'Setting' in apparmor_enforce_result.stdout"
+  failed_when: false
+  when: apparmor_enforce_all | bool

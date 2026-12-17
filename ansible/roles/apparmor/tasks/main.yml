@@ -1,25 +1,13 @@
 ---
-- name: Configure AppArmor on Debian/Ubuntu
-  when: ansible_facts['os_family'] == 'Debian'
-  block:
-    - name: Install AppArmor packages
-      ansible.builtin.package:
-        name:
-          - apparmor
-          - apparmor-profiles
-          - apparmor-utils
-        state: present
+- name: Assert target OS is supported by apparmor role
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['system'] | lower == 'linux'
+      - ansible_facts['os_family'] == 'Debian'
+    fail_msg: "Role qsw.hardening.apparmor requires Debian/Ubuntu (got {{ ansible_facts['os_family'] }})."
 
-    - name: Ensure AppArmor service is enabled and running
-      ansible.builtin.service:
-        name: apparmor
-        enabled: true
-        state: started
+- name: Load OS-specific constants for apparmor
+  ansible.builtin.include_vars: linux.yml
 
-    - name: Enforce AppArmor profiles
-      ansible.builtin.command:
-        cmd: aa-enforce /etc/apparmor.d/*
-      register: apparmor_enforce_result
-      changed_when: "'Setting' in apparmor_enforce_result.stdout"
-      failed_when: false
-      when: apparmor_enforce_all | bool
+- name: Apply Linux AppArmor hardening tasks
+  ansible.builtin.include_tasks: linux.yml

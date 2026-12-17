@@ -1,0 +1,4 @@
+---
+os_base_umask: "0027"
+os_base_shell_timeout: 600
+os_base_disable_coredump: true

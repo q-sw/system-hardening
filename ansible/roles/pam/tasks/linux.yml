@@ -1,0 +1,32 @@
+---
+- name: Install libpam-pwquality
+  ansible.builtin.package:
+    name: "{{ pam_pwquality_package }}"
+    state: present
+
+- name: Deploy hardened pwquality.conf
+  ansible.builtin.template:
+    src: pwquality.conf.j2
+    dest: "{{ pam_pwquality_config_path }}"
+    owner: root
+    group: "{{ pam_root_group }}"
+    mode: "0644"
+
+- name: Deploy hardened faillock.conf
+  ansible.builtin.template:
+    src: faillock.conf.j2
+    dest: "{{ pam_faillock_config_path }}"
+    owner: root
+    group: "{{ pam_root_group }}"
+    mode: "0644"
+
+- name: Harden password aging in /etc/login.defs
+  ansible.builtin.lineinfile:
+    path: "{{ pam_login_defs_path }}"
+    regexp: "^{{ item.key }}\\s+"
+    line: "{{ item.key }}\t{{ item.value }}"
+  loop:
+    - { key: "ENCRYPT_METHOD", value: "YESCRYPT" }
+    - { key: "PASS_MAX_DAYS", value: "{{ pam_pass_max_days }}" }
+    - { key: "PASS_MIN_DAYS", value: "{{ pam_pass_min_days }}" }
+    - { key: "PASS_WARN_AGE", value: "{{ pam_pass_warn_age }}" }

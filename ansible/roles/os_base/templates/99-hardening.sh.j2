@@ -1,0 +1,6 @@
+# Managed by qsw.hardening.os_base
+umask {{ os_base_umask }}
+{% if os_base_shell_timeout | int > 0 %}
+export TMOUT={{ os_base_shell_timeout }}
+readonly TMOUT
+{% endif %}

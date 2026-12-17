@@ -1,6 +1,11 @@
 ---
 extends: default
 
+ignore: |
+  .ansible/
+  .direnv/
+  .git/
+
 rules:
   line-length:
     max: 140

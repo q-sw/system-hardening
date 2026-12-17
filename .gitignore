@@ -5,6 +5,7 @@ result-*
 
 # Ansible & Molecule
 *.retry
+.ansible/
 .cache/
 .molecule/
 collections/

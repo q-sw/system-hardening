@@ -17,6 +17,9 @@ in
       # Loose rp_filter requis pour routage asymétrique Cilium / BGP / WireGuard
       rpFilter = mkSubProfile 2;
     };
+    # Obligatoire avec Cilium eBPF : le rpfilter strict NixOS (table mangle) droppe
+    # les paquets retour sur les interfaces veth lxc* routées via cilium_host.
+    firewall.checkReversePath = mkSubProfile false;
     apparmor.enable = mkSubProfile true;
   };
 }

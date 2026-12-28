@@ -32,6 +32,7 @@ in
     networking.firewall = {
       enable = lib.mkDefault true;
       allowPing = lib.mkDefault cfg.allowPing;
+      checkReversePath = lib.mkDefault cfg.checkReversePath;
       logRefusedPackets = lib.mkDefault cfg.logRefused;
       logRefusedConnections = lib.mkDefault cfg.logRefused;
       logRefusedUnicastsOnly = lib.mkDefault cfg.logRefused;

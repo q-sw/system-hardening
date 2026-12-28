@@ -16,5 +16,8 @@ pkgs.testers.runNixOSTest {
     assert machine.succeed("sysctl -n net.ipv4.conf.all.rp_filter").strip() == "2"
     assert machine.succeed("sysctl -n kernel.kptr_restrict").strip() == "2"
     assert machine.succeed("sysctl -n fs.protected_fifos").strip() == "2"
+
+    # Le pare-feu ne doit pas activer nixos-fw-rpfilter (incompatible Cilium eBPF veth)
+    assert "nixos-fw-rpfilter" not in machine.succeed("iptables -t mangle -S")
   '';
 }

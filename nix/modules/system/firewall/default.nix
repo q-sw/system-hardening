@@ -16,6 +16,18 @@
       description = "Journalise les connexions et paquets refusés par le pare-feu.";
     };
 
+    checkReversePath = lib.mkOption {
+      type = lib.types.oneOf [
+        lib.types.bool
+        (lib.types.enum [
+          "strict"
+          "loose"
+        ])
+      ];
+      default = "strict";
+      description = "Mode rpfilter du pare-feu NixOS (strict par défaut ; loose ou false requis avec Cilium eBPF / WireGuard).";
+    };
+
     egress = {
       enable = lib.mkEnableOption "Filtrage sortant strict (OUTPUT DROP IPv4 et IPv6 avec liste blanche)";
 
